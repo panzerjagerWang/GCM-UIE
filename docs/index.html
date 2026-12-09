@@ -74,9 +74,9 @@ video{width:100%;border-radius:8px;background:#000}
 <h1>Global Colour Modulation for Lightweight Underwater Image Enhancement on Edge Devices</h1>
 <p class="authors"><b>Zhiqiang Chen</b><sup>1</sup>, <b>Zhi Zeng</b><sup>1,*</sup>, <b>Zhichun Fan</b><sup>1</sup>, <b>Jianfeng Huang</b><sup>2</sup>, <b>Zirui Han</b><sup>1</sup></p>
 <p class="authors" style="font-size:.9rem;margin-top:6px"><sup>1</sup> School of Computer Science and Engineering, Huizhou University, Huizhou 516007, China<br><sup>2</sup> Guangdong Provincial Key Laboratory of Electronic Functional Materials and Devices, Huizhou University, Huizhou 516007, China<br>* Corresponding author</p>
-<div class="btns"><a href="https://github.com/panzerjagerWang/GCM-UIE">Code</a><a href="https://github.com/panzerjagerWang/GCM-UIE/tree/main/weights">Weights</a><a href="#results">Results</a><span>Manuscript under review</span></div>
+<div class="btns"><a href="https://github.com/panzerjagerWang/GCM-UIE">Code</a><a href="https://github.com/panzerjagerWang/GCM-UIE/tree/main/weights">Weights</a><a href="#video">Video</a><a href="#results">Results</a><span>Manuscript under review</span></div>
 </div></header>
-<nav><div class="wrap"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#compare">Compare</a><a href="#edge">Edge deployment</a><a href="#limits">Limitations</a><a href="#repro">Reproduce</a><a href="#citation">Citation</a></div></nav>
+<nav><div class="wrap"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#compare">Compare</a><a href="#edge">Edge deployment</a><a href="#video">Video</a><a href="#limits">Limitations</a><a href="#repro">Reproduce</a><a href="#citation">Citation</a></div></nav>
 <main class="wrap">
 <section id="overview"><h2>Abstract</h2>
 <p>Underwater vehicles enhance images on onboard edge computers, where lightweight networks fit the budget but see only a small neighbourhood of each pixel and miss the colour cast of the whole image. We propose global colour modulation (GCM), a module of about six thousand parameters that predicts a scale and a shift for each channel of the first feature map from the channel means and standard deviations of the input and the means of that feature map. The module is motivated by the image formation model, under which attenuation and veiling light act as one gain and one offset per colour channel, and it applies this correction to features rather than to the image. On the UIEB, EUVP, and LSUI benchmarks, GCM raised the PSNR of Shallow-UWNet by 1.68, 0.31, and 1.57 dB and that of UWCNN by 1.66, 0.11, and 1.59 dB, whereas an equal-size physics-based front end and learned colour corrections gained on UIEB but lost on EUVP. The gains held on 1,548 unseen LSUI pairs and under longer or full-image training, and GCM also improved a compact U-Net. On a Jetson Orin NX edge module, Shallow-UWNet with GCM processed a 1024&times;576 frame in 42.2 ms.</p>
@@ -180,7 +180,7 @@ power mode MAXN_SUPER. Median GPU compute time in FP16 with the inference captur
 </tbody></table></div>
 <figure><img src="img/fig5_jetson.jpg" alt="Jetson Orin NX module and timing" loading="lazy"><figcaption>(a) The Jetson Orin NX module on its carrier board. (b) Time per 256&times;256 image and (c) per 1024&times;576 frame.</figcaption></figure>
 </section>
-
+<section id="video"><h2>Video</h2><video controls preload="metadata" poster="video/GCM_video_poster.jpg"><source src="video/GCM_video_web.mp4" type="video/mp4"></video><p class="muted" style="font-size:.9rem">Narration by a synthetic voice (Kokoro-82M).</p></section>
 <section id="limits"><h2>Limitations</h2>
 <ul>
 <li>GCM was evaluated only after the first convolution, and training and evaluation used images resized to 256&times;256 pixels.</li>
