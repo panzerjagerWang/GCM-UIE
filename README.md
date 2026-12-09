@@ -145,7 +145,7 @@ licence): clone https://github.com/CXH-Research/GuidedHybSensUIR into the reposi
 If you use this code or these weights, please cite the manuscript (under review) and this repository (`CITATION.cff`):
 
 Z. Chen, Z. Zeng, Z. Fan, J. Huang, and Z. Han, "Global Colour Modulation for Lightweight Underwater Image Enhancement on Edge Devices," manuscript under review, 2026.
-Code: https://github.com/panzerjagerWang/GCM-UIE (archived on Zenodo).
+Code: https://github.com/panzerjagerWang/GCM-UIE, archived on Zenodo: https://doi.org/10.5281/zenodo.25009838.
 
 The networks Shallow-UWNet (Naik et al., AAAI 2021), UWCNN (Li et al., Pattern Recognition 2020), FA+Net (Jiang et al.,
 2023) and the prior-guided hybrid network (Guo et al., IEEE TCSVT 2025) were re-implemented or used as described in the
