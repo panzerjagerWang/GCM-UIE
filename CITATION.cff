@@ -20,4 +20,5 @@ authors:
     given-names: "Zirui"
     affiliation: "Huizhou University"
 version: "1.0.0"
-date-released: "2026-12-07"
+date-released: "2026-12-09"
+repository-code: "https://github.com/panzerjagerWang/GCM-UIE"
