@@ -1,0 +1,19 @@
+{
+ "n_release": 4279,
+ "n_benchmark_images": 12180,
+ "threshold": 0.95,
+ "n_excluded": 2731,
+ "n_fresh": 1548,
+ "n_named_in_benchmark": 2200,
+ "named_found_as_duplicates": 2200,
+ "max_corr_fresh_input": 0.9494027495384216,
+ "max_corr_fresh_gt": 0.949614405632019,
+ "corr_hist_input": [
+  1236,
+  204,
+  117,
+  100,
+  43,
+  2579
+ ]
+}

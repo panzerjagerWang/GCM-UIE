@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GCM: Global Colour Modulation for Lightweight Underwater Image Enhancement</title>
+<meta name="description" content="Global colour modulation (GCM) gives a lightweight underwater enhancement network the colour statistics of the whole image with about six thousand parameters, and runs on a Jetson Orin NX edge module.">
+<meta property="og:title" content="Global Colour Modulation for Lightweight Underwater Image Enhancement on Edge Devices">
+<meta property="og:image" content="https://panzerjagerwang.github.io/GCM-UIE/img/fig1_method.png">
+<style>
+:root{--bg:#fbfbfa;--fg:#1c2430;--mut:#5b6675;--card:#fff;--line:#dfe3e8;--acc:#0b6e99;--acc2:#e8f3f8;--gcm:#c8553d;--warn:#fff4d6;--warnl:#e6c767}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151b;--fg:#e6eaef;--mut:#9aa6b4;--card:#171e26;--line:#2a3441;--acc:#6cc4ea;--acc2:#12303d;--gcm:#ef8a6f;--warn:#3a3118;--warnl:#7a6525}}
+:root[data-theme="dark"]{--bg:#10151b;--fg:#e6eaef;--mut:#9aa6b4;--card:#171e26;--line:#2a3441;--acc:#6cc4ea;--acc2:#12303d;--gcm:#ef8a6f;--warn:#3a3118;--warnl:#7a6525}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header{padding:48px 0 28px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;margin:0 0 12px}
+.authors{color:var(--mut);margin:0}
+.authors b{color:var(--fg);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btns a,.btns span{padding:8px 14px;border:1px solid var(--acc);color:var(--acc);border-radius:8px;text-decoration:none;font-weight:600;font-size:.95rem}
+.btns span{border-color:var(--line);color:var(--mut);font-weight:500}
+.btns a:hover{background:var(--acc2)}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:18px;overflow-x:auto;padding:10px 16px;white-space:nowrap}
+nav a{color:var(--mut);text-decoration:none;font-size:.92rem}
+nav a:hover{color:var(--acc)}
+section{padding:34px 0 6px}
+h2{font-size:1.4rem;margin:0 0 12px}
+h3{font-size:1.05rem;margin:22px 0 6px}
+figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+figure img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px}
+figcaption{color:var(--mut);font-size:.9rem;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat b{display:block;font-size:1.7rem;color:var(--gcm);line-height:1.2}
+.stat span{color:var(--mut);font-size:.9rem}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);font-size:.93rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--acc2)}
+tr.ours td{font-weight:700;color:var(--gcm)}
+tr.grp td{background:var(--bg);font-weight:600;color:var(--mut);font-size:.88rem}
+.tblwrap{overflow-x:auto;margin:12px 0}
+.note{background:var(--warn);border:1px solid var(--warnl);border-radius:10px;padding:12px 14px;margin:16px 0}
+.eq{text-align:center;font-size:1.1rem;margin:14px 0;overflow-x:auto;white-space:nowrap;font-family:"Times New Roman",Times,serif}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.88rem}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}
+footer{padding:30px 0 50px;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line);margin-top:34px}
+.theme{float:right;background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:4px 10px;cursor:pointer}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:760px){.cmp{grid-template-columns:1fr}}
+.slider{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:6px;cursor:ew-resize;user-select:none;touch-action:none;background:#000}
+.slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.slider .top{clip-path:inset(0 50% 0 0)}
+.slider .bar{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.6)}
+.slider .bar::after{content:"";position:absolute;top:50%;left:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.5)}
+.slider .lab{position:absolute;bottom:8px;padding:2px 8px;border-radius:5px;background:rgba(0,0,0,.6);color:#fff;font-size:.85rem}
+.slider .lab.l{left:8px}.slider .lab.r{right:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;align-items:center}
+.ctl button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:7px;padding:5px 11px;cursor:pointer;font-size:.9rem}
+.ctl button.on{border-color:var(--acc);color:var(--acc);font-weight:600;background:var(--acc2)}
+.ctl select{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:7px;padding:5px 8px;font-size:.9rem}
+.refbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.refbox img{width:100%;border-radius:6px;display:block}
+.muted{color:var(--mut)}
+video{width:100%;border-radius:8px;background:#000}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<button class="theme" id="theme" aria-label="Toggle theme">Theme</button>
+<h1>Global Colour Modulation for Lightweight Underwater Image Enhancement on Edge Devices</h1>
+<p class="authors"><b>Zhiqiang Chen</b><sup>1</sup>, <b>Zhi Zeng</b><sup>1,*</sup>, <b>Zhichun Fan</b><sup>1</sup>, <b>Jianfeng Huang</b><sup>2</sup>, <b>Zirui Han</b><sup>1</sup></p>
+<p class="authors" style="font-size:.9rem;margin-top:6px"><sup>1</sup> School of Computer Science and Engineering, Huizhou University, Huizhou 516007, China<br><sup>2</sup> Guangdong Provincial Key Laboratory of Electronic Functional Materials and Devices, Huizhou University, Huizhou 516007, China<br>* Corresponding author</p>
+<div class="btns"><a href="https://github.com/panzerjagerWang/GCM-UIE">Code</a><a href="https://github.com/panzerjagerWang/GCM-UIE/tree/main/weights">Weights</a><a href="#results">Results</a><span>Manuscript under review</span></div>
+</div></header>
+<nav><div class="wrap"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#compare">Compare</a><a href="#edge">Edge deployment</a><a href="#limits">Limitations</a><a href="#repro">Reproduce</a><a href="#citation">Citation</a></div></nav>
+<main class="wrap">
+<section id="overview"><h2>Abstract</h2>
+<p>Underwater vehicles enhance images on onboard edge computers, where lightweight networks fit the budget but see only a small neighbourhood of each pixel and miss the colour cast of the whole image. We propose global colour modulation (GCM), a module of about six thousand parameters that predicts a scale and a shift for each channel of the first feature map from the channel means and standard deviations of the input and the means of that feature map. The module is motivated by the image formation model, under which attenuation and veiling light act as one gain and one offset per colour channel, and it applies this correction to features rather than to the image. On the UIEB, EUVP, and LSUI benchmarks, GCM raised the PSNR of Shallow-UWNet by 1.68, 0.31, and 1.57 dB and that of UWCNN by 1.66, 0.11, and 1.59 dB, whereas an equal-size physics-based front end and learned colour corrections gained on UIEB but lost on EUVP. The gains held on 1,548 unseen LSUI pairs and under longer or full-image training, and GCM also improved a compact U-Net. On a Jetson Orin NX edge module, Shallow-UWNet with GCM processed a 1024&times;576 frame in 42.2 ms.</p>
+<div class="grid">
+<div class="stat"><b>+1.07 dB</b><span>PSNR of Shallow-UWNet over 490 paired test images (UWCNN: +1.00 dB)</span></div>
+<div class="stat"><b>+1.42 dB</b><span>PSNR on 1,548 unseen LSUI pairs, for both networks</span></div>
+<div class="stat"><b>6,098</b><span>parameters added to Shallow-UWNet</span></div>
+<div class="stat"><b>42.2 ms</b><span>per 1024&times;576 frame on a Jetson Orin NX, FP16 (alone: 34.6 ms)</span></div>
+</div>
+</section>
+
+<section id="method"><h2>Method</h2>
+<p>Under the underwater image formation model, attenuation and veiling light act on a scene at a common range as one gain and
+one offset per colour channel, and the mean and standard deviation of each channel are the statistics that determine such an
+affine change. A lightweight network with a few layers of 3&times;3 convolutions sees only a small neighbourhood of each pixel
+and cannot measure them. GCM computes the channel means and standard deviations of the input image and the channel means of
+the first feature map, and a two-layer perceptron maps these statistics to a scale and a shift for each feature channel:</p>
+<p class="eq"><i>s</i> = [&mu;(<b>I</b>), &sigma;(<b>I</b>), <i>f&#772;</i>],&emsp; [<i>&gamma;</i>, <i>&beta;</i>] = <b>W</b><sub>2</sub>&thinsp;&phi;(<b>W</b><sub>1</sub><i>s</i> + <b>b</b><sub>1</sub>) + <b>b</b><sub>2</sub>,&emsp; <b>f</b>&prime; = <b>f</b> &odot; (1 + <i>&gamma;</i>) + <i>&beta;</i></p>
+<p>The last layer starts at zero, so the module starts as the identity; it adds about six thousand parameters and leaves the
+architecture and the input image of the network unchanged.</p>
+<figure><img src="img/fig1_method.png" alt="GCM in a lightweight restoration network" loading="lazy"><figcaption>Global colour modulation in a lightweight restoration network: data flow, and one UIEB test image restored by Shallow-UWNet alone and with GCM.</figcaption></figure>
+</section>
+
+<section id="results"><h2>Results</h2>
+<p>Five restoration networks were retrained with and without GCM and with front ends of equal or smaller size on the paired
+UIEB, EUVP and LSUI test sets of the benchmark compilation of Guo et al., with three to five seeds per configuration and 40 epochs.
+PSNR in dB, mean over the seeds; the last column is the paired change over all 490 test images against the network alone.</p>
+<div class="tblwrap"><table><thead><tr><th>Configuration</th><th>UIEB</th><th>EUVP</th><th>LSUI</th><th>All 490 images, change</th></tr></thead><tbody>
+<tr class="grp"><td colspan="5">Shallow-UWNet</td></tr>
+<tr><td>Network alone</td><td>18.81</td><td>24.16</td><td>22.16</td><td>&ndash;</td></tr>
+<tr><td>+ WPC (physics-based front end)</td><td>19.53</td><td>23.69</td><td>22.25</td><td>&minus;0.02</td></tr>
+<tr><td>+ Global colour correction</td><td>19.66</td><td>23.24</td><td>22.28</td><td>&minus;0.17</td></tr>
+<tr><td>+ Learned colour correction</td><td>19.63</td><td>23.46</td><td>22.47</td><td>&minus;0.01</td></tr>
+<tr><td>+ Learned condition network</td><td>20.14</td><td>24.42</td><td>23.41</td><td>+0.85</td></tr>
+<tr class="ours"><td>+ GCM (ours)</td><td>20.48</td><td>24.47</td><td>23.73</td><td>+1.07</td></tr>
+<tr class="grp"><td colspan="5">UWCNN</td></tr>
+<tr><td>Network alone</td><td>18.67</td><td>23.60</td><td>21.69</td><td>&ndash;</td></tr>
+<tr><td>+ WPC (physics-based front end)</td><td>19.27</td><td>23.14</td><td>21.84</td><td>&minus;0.02</td></tr>
+<tr><td>+ Global colour correction</td><td>19.62</td><td>22.84</td><td>22.02</td><td>+0.00</td></tr>
+<tr><td>+ Learned colour correction</td><td>19.57</td><td>22.95</td><td>22.10</td><td>+0.07</td></tr>
+<tr><td>+ Learned condition network</td><td>20.21</td><td>23.40</td><td>22.78</td><td>+0.64</td></tr>
+<tr class="ours"><td>+ GCM (ours)</td><td>20.33</td><td>23.71</td><td>23.28</td><td>+1.00</td></tr>
+</tbody></table></div>
+<p>The front ends gained on the strongly degraded UIEB images and lost on the mildly degraded EUVP images, whereas GCM gained on
+both. The gains held on 1,548 LSUI pairs that the benchmark did not use, with 120 epochs and with training on full images.
+GCM computed from the six image statistics alone gained at least as much as the full module.</p>
+<figure><img src="img/fig2_forest.png" alt="PSNR change against the network alone" loading="lazy"><figcaption>PSNR change against the restoration network alone for GCM, its variants, the learned condition network and the front ends, with the 95% seed-level interval. (a) UIEB. (b) EUVP. (c) LSUI. (d) All 490 paired test images.</figcaption></figure>
+<figure><img src="img/fig3_pergain.png" alt="Per-image PSNR gain against red attenuation" loading="lazy"><figcaption>Per-image PSNR gain of GCM and WPC against the measured red attenuation of the test pair. (a) Shallow-UWNet. (b) UWCNN. With Shallow-UWNet, GCM gained +2.15 dB on strongly attenuated images and +0.52 dB on weakly attenuated ones.</figcaption></figure>
+</section>
+
+<section id="compare"><h2>Visual comparison</h2>
+<p>One test image from each benchmark, chosen by a fixed rule: the image at the median per-image gain of GCM on its test set.</p>
+
+<div class="ctl" id="setbtns"><button data-set="UIEB" class=on>UIEB</button><button data-set="EUVP">EUVP</button><button data-set="LSUI">LSUI</button>
+<span class="muted" style="margin-left:8px">left</span><select id="selL"><option value="input" selected>Input</option><option value="net">Network alone</option><option value="wpc">+ WPC</option><option value="gcc">+ Global colour correction</option><option value="gcm">+ GCM (ours)</option></select>
+<span class="muted">right</span><select id="selR"><option value="input">Input</option><option value="net">Network alone</option><option value="wpc">+ WPC</option><option value="gcc">+ Global colour correction</option><option value="gcm" selected>+ GCM (ours)</option></select></div>
+<div class="cmp">
+<div><div class="slider" id="slider"><img id="imR" alt="right image"><img id="imL" class="top" alt="left image">
+<div class="bar" id="bar"></div><span class="lab l" id="labL"></span><span class="lab r" id="labR"></span></div>
+<p class="muted" style="font-size:.9rem;margin:6px 0 0">Drag the handle. Restoration network: Shallow-UWNet, seed 0. PSNR against the reference in the labels.</p></div>
+<div class="refbox"><img id="imRef" alt="reference image"><p class="muted" style="font-size:.9rem;margin:6px 0 0">Reference image of the test pair.</p></div>
+</div>
+<script>
+(function(){
+const D=[{"set": "UIEB", "psnr": {"input": "8.80", "net": "11.89", "wpc": "12.30", "gcc": "13.33", "gcm": "13.40"}}, {"set": "EUVP", "psnr": {"input": "20.31", "net": "23.51", "wpc": "23.27", "gcc": "23.54", "gcm": "23.80"}}, {"set": "LSUI", "psnr": {"input": "19.07", "net": "23.18", "wpc": "22.53", "gcc": "22.61", "gcm": "24.10"}}];const names={"input": "Input", "net": "Network alone", "wpc": "+ WPC", "gcc": "+ Global colour correction", "gcm": "+ GCM (ours)"};
+let cur=D[0];const s=document.getElementById('slider'),L=document.getElementById('imL'),R=document.getElementById('imR'),bar=document.getElementById('bar');
+const sl=document.getElementById('selL'),sr=document.getElementById('selR');
+function lab(k){return names[k]+' · '+cur.psnr[k]+' dB';}
+function draw(){L.src='img/cmp_'+cur.set+'_'+sl.value+'.jpg';R.src='img/cmp_'+cur.set+'_'+sr.value+'.jpg';
+document.getElementById('imRef').src='img/cmp_'+cur.set+'_ref.jpg';document.getElementById('labL').textContent=lab(sl.value);document.getElementById('labR').textContent=lab(sr.value);}
+function pos(x){const r=s.getBoundingClientRect();let p=Math.min(Math.max((x-r.left)/r.width,0),1)*100;L.style.clipPath='inset(0 '+(100-p)+'% 0 0)';bar.style.left=p+'%';}
+let drag=false;s.addEventListener('pointerdown',e=>{drag=true;s.setPointerCapture(e.pointerId);pos(e.clientX);});
+s.addEventListener('pointermove',e=>{if(drag)pos(e.clientX);});s.addEventListener('pointerup',()=>drag=false);
+document.querySelectorAll('#setbtns button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#setbtns button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cur=D.find(d=>d.set===b.dataset.set);draw();}));
+sl.addEventListener('change',draw);sr.addEventListener('change',draw);draw();
+})();
+</script>
+</section>
+
+<section id="edge"><h2>Edge deployment</h2>
+<p>All configurations were exported to ONNX and built into TensorRT 10.3 engines on an NVIDIA Jetson Orin NX 16 GB module in the
+power mode MAXN_SUPER. Median GPU compute time in FP16 with the inference captured in a CUDA graph.</p>
+<div class="tblwrap"><table><thead><tr><th>Configuration</th><th>256&times;256 image (ms)</th><th>1024&times;576 frame (ms)</th></tr></thead><tbody>
+<tr class="grp"><td colspan="3">Shallow-UWNet</td></tr>
+<tr><td>alone</td><td>4.27</td><td>34.6</td></tr>
+<tr><td>+ WPC</td><td>4.66</td><td>38.3</td></tr>
+<tr><td>+ Global colour correction</td><td>4.95</td><td>39.5</td></tr>
+<tr class="ours"><td>+ GCM</td><td>4.95</td><td>42.2</td></tr>
+<tr><td>+ GCM, image statistics only</td><td>6.04</td><td>38.6</td></tr>
+<tr><td>+ GCM, shift only</td><td>4.94</td><td>38.7</td></tr>
+<tr class="grp"><td colspan="3">UWCNN</td></tr>
+<tr><td>alone</td><td>3.55</td><td>31.5</td></tr>
+<tr><td>+ WPC</td><td>3.89</td><td>34.5</td></tr>
+<tr><td>+ Global colour correction</td><td>3.87</td><td>32.5</td></tr>
+<tr class="ours"><td>+ GCM</td><td>3.79</td><td>32.0</td></tr>
+<tr><td>+ GCM, image statistics only</td><td>3.87</td><td>31.6</td></tr>
+<tr><td>+ GCM, shift only</td><td>3.82</td><td>31.7</td></tr>
+<tr class="grp"><td colspan="3">Prior-guided hybrid network</td></tr>
+<tr><td>alone</td><td>43.99</td><td>408.9</td></tr>
+<tr><td>+ WPC</td><td>45.31</td><td>412.0</td></tr>
+</tbody></table></div>
+<figure><img src="img/fig5_jetson.jpg" alt="Jetson Orin NX module and timing" loading="lazy"><figcaption>(a) The Jetson Orin NX module on its carrier board. (b) Time per 256&times;256 image and (c) per 1024&times;576 frame.</figcaption></figure>
+</section>
+
+<section id="limits"><h2>Limitations</h2>
+<ul>
+<li>GCM was evaluated only after the first convolution, and training and evaluation used images resized to 256&times;256 pixels.</li>
+<li>GCM from image statistics only gained at least as much as the full module and took less time on the module, but it was evaluated with the two plain networks only.</li>
+<li>With FA+Net, which already normalizes its features per image, GCM gained on EUVP but not on UIEB.</li>
+<li>The embedded timing covers one module and one power mode; no images from a vehicle in the field were evaluated.</li>
+</ul>
+</section>
+
+<section id="repro"><h2>Reproduce</h2>
+<pre><code>git clone https://github.com/panzerjagerWang/GCM-UIE.git
+cd GCM-UIE
+pip install -r code/requirements.txt
+cd code
+python enhance.py --weights ../weights/suw_film_s0.pth --input /path/to/images --output enhanced</code></pre>
+<p>The repository holds the code, the weights of Shallow-UWNet and UWCNN with GCM and with the front ends for every seed of
+the paper, the split files and the training logs. The training data are the benchmark compilation of Guo et al.
+(<a href="https://www.kaggle.com/datasets/xuhangc/underwaterbenchmarkdataset">Kaggle</a>). Code: MIT licence; weights: CC BY-NC 4.0.</p>
+</section>
+
+<section id="citation"><h2>Citation</h2>
+<pre><code>@misc{chen2026gcm,
+  title  = {Global Colour Modulation for Lightweight Underwater Image Enhancement on Edge Devices},
+  author = {Chen, Zhiqiang and Zeng, Zhi and Fan, Zhichun and Huang, Jianfeng and Han, Zirui},
+  year   = {2026},
+  note   = {Manuscript under review},
+  url    = {https://github.com/panzerjagerWang/GCM-UIE}
+}</code></pre>
+</section>
+</main>
+<footer><div class="wrap">Huizhou University. The three example images are test pairs of UIEB, EUVP and LSUI, shown for comparison only.</div></footer>
+<script>
+(function(){const r=document.documentElement,b=document.getElementById('theme');const s=localStorage.getItem('theme');if(s)r.dataset.theme=s;
+b.addEventListener('click',()=>{const d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark';localStorage.setItem('theme',r.dataset.theme);});})();
+</script>
+</body>
+</html>
