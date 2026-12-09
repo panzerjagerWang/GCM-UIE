@@ -1,7 +1,7 @@
 # Global Colour Modulation for Lightweight Underwater Image Enhancement on Edge Devices: code and trained weights
 
-Code, trained weights, data splits and training logs of the manuscript "Global Colour Modulation for Lightweight Underwater Image Enhancement on Edge Devices" (Zhiqiang Chen, Zhi Zeng, Zhichun Fan, Jianfeng Huang and
-Zirui Han; Huizhou University). Project page: https://panzerjagerwang.github.io/GCM-UIE/
+Code, trained weights, data splits and training logs of the manuscript "Global Colour Modulation for Lightweight Underwater Image Enhancement on Edge Devices" (Zhiqiang Chen, Zhi Zeng, Zhichun Fan, Jianfeng Huang, Zirui Han and
+Jiaqing Wang; Huizhou University and Shanghai Jiao Tong University). Project page: https://panzerjagerwang.github.io/GCM-UIE/
 
 ## Description
 

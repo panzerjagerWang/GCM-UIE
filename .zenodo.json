@@ -22,6 +22,10 @@
     {
       "name": "Han, Zirui",
       "affiliation": "Huizhou University"
+    },
+    {
+      "name": "Wang, Jiaqing",
+      "affiliation": "Shanghai Jiao Tong University"
     }
   ],
   "description": "Code, trained weights (CC BY-NC 4.0), data splits and training logs of the manuscript \"Global Colour Modulation for Lightweight Underwater Image Enhancement on Edge Devices\". Global colour modulation (GCM) predicts a scale and a shift of each channel of the first feature map of a lightweight underwater image enhancement network from global colour statistics of the input.",
